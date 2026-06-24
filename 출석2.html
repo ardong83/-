@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>해양 출석체크 앱</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Pretendard", "맑은 고딕", sans-serif;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0077b6, #00b4d8, #90e0ef);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.ocean {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.wave {
+  position: absolute;
+  width: 200%;
+  height: 160px;
+  left: -50%;
+  bottom: -30px;
+  background: rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  animation: waveMove 7s infinite linear;
+}
+
+.wave:nth-child(2) {
+  bottom: -60px;
+  opacity: 0.35;
+  animation-duration: 10s;
+}
+
+@keyframes waveMove {
+  from { transform: translateX(0); }
+  to { transform: translateX(25%); }
+}
+
+.fish {
+  position: absolute;
+  font-size: 34px;
+  animation: swim linear infinite;
+}
+
+.fish:nth-child(3) {
+  top: 18%;
+  animation-duration: 14s;
+}
+
+.fish:nth-child(4) {
+  top: 38%;
+  font-size: 26px;
+  animation-duration: 18s;
+  animation-delay: -5s;
+}
+
+.fish:nth-child(5) {
+  top: 65%;
+  font-size: 42px;
+  animation-duration: 22s;
+  animation-delay: -9s;
+}
+
+@keyframes swim {
+  from { left: -80px; }
+  to { left: 110%; }
+}
+
+.container {
+  position: relative;
+  z-index: 2;
+  width: 94%;
+  max-width: 640px;
+  padding: 28px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 20px 50px rgba(0, 65, 120, 0.35);
+  border: 3px solid rgba(255, 255, 255, 0.55);
+}
+
+h1 {
+  text-align: center;
+  color: #004b73;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #0077b6;
+  margin-bottom: 22px;
+  font-weight: bold;
+}
+
+.input-group {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+input {
+  flex: 1;
+  padding: 14px;
+  border: 2px solid #90e0ef;
+  border-radius: 14px;
+  font-size: 16px;
+}
+
+input:focus {
+  outline: none;
+  border-color: #0077b6;
+  box-shadow: 0 0 0 4px rgba(0, 180, 216, 0.18);
+}
+
+button {
+  border: none;
+  cursor: pointer;
+  border-radius: 14px;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+.add-btn {
+  position: relative;
+  padding: 14px 20px;
+  color: white;
+  background: linear-gradient(135deg, #005f99, #00b4d8);
+  box-shadow: 0 8px 18px rgba(0, 119, 182, 0.35);
+}
+
+.add-btn:hover {
+  transform: translateY(-2px);
+}
+
+.add-btn.boom {
+  animation: boom 0.38s ease;
+}
+
+@keyframes boom {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.28) rotate(-5deg); }
+  65% { transform: scale(0.92) rotate(4deg); }
+  100% { transform: scale(1); }
+}
+
+.boom-text {
+  position: absolute;
+  right: -10px;
+  top: -28px;
+  color: #ff7b00;
+  font-size: 22px;
+  font-weight: 900;
+  animation: popText 0.55s ease forwards;
+  pointer-events: none;
+}
+
+@keyframes popText {
+  from {
+    opacity: 1;
+    transform: scale(0.5) translateY(8px);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.8) translateY(-20px);
+  }
+}
+
+.student-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.student-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  border-radius: 18px;
+  background: #fff1f1;
+  border-left: 8px solid #ef4444;
+  animation: splashIn 0.35s ease;
+}
+
+@keyframes splashIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8) translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.student-item.present {
+  background: #d8fff3;
+  border-left-color: #00a878;
+}
+
+.student-item.late {
+  background: #fff4cf;
+  border-left-color: #ffb703;
+}
+
+.student-item.absent {
+  background: #fff1f1;
+  border-left-color: #ef4444;
+}
+
+.student-name {
+  font-size: 17px;
+  font-weight: 800;
+  color: #003049;
+  white-space: nowrap;
+}
+
+.status-buttons {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.status-buttons button {
+  padding: 8px 10px;
+  color: white;
+  font-size: 13px;
+}
+
+.present-btn {
+  background: #00a878;
+}
+
+.late-btn {
+  background: #ffb703;
+  color: #003049 !important;
+}
+
+.absent-btn {
+  background: #ef4444;
+}
+
+.active-status {
+  outline: 3px solid rgba(0, 75, 115, 0.35);
+  transform: scale(1.05);
+}
+
+.stats {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 18px;
+  text-align: center;
+  color: #003049;
+  background: linear-gradient(135deg, #caf0f8, #ffffff);
+  font-weight: 900;
+  border: 2px dashed #00b4d8;
+  line-height: 1.8;
+}
+
+.reset-btn {
+  width: 100%;
+  margin-top: 14px;
+  padding: 14px;
+  color: white;
+  background: linear-gradient(135deg, #023e8a, #0077b6);
+}
+
+.reset-btn:hover {
+  filter: brightness(1.08);
+}
+
+@media (max-width: 520px) {
+  .student-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .status-buttons {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .status-buttons button {
+    flex: 1;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="ocean">
+  <div class="wave"></div>
+  <div class="wave"></div>
+  <div class="fish">🐟</div>
+  <div class="fish">🐠</div>
+  <div class="fish">🐡</div>
+</div>
+
+<div class="container">
+  <h1>🌊 해양 출석체크</h1>
+  <div class="subtitle">푸른 바다처럼 시원한 출석 관리</div>
+
+  <div class="input-group">
+    <input
+      type="text"
+      id="nameInput"
+      placeholder="학생 이름 입력"
+      onkeypress="if(event.key === 'Enter') addStudent()"
+    />
+    <button class="add-btn" id="addBtn" onclick="addStudent()">추가</button>
+  </div>
+
+  <ul id="studentList" class="student-list"></ul>
+
+  <div class="stats">
+    🐬 출석 <span id="presentCount">0</span>명 |
+    🦀 지각 <span id="lateCount">0</span>명 |
+    🐙 결석 <span id="absentCount">0</span>명 |
+    👥 전체 <span id="totalCount">0</span>명
+  </div>
+
+  <button class="reset-btn" onclick="resetAttendance()">전체 초기화</button>
+</div>
+
+<script>
+const students = [];
+
+function addStudent() {
+  const input = document.getElementById("nameInput");
+  const addBtn = document.getElementById("addBtn");
+  const name = input.value.trim();
+
+  if (!name) {
+    alert("이름을 입력하세요.");
+    return;
+  }
+
+  students.push({
+    name,
+    status: "absent"
+  });
+
+  input.value = "";
+
+  boomEffect(addBtn);
+  render();
+}
+
+function boomEffect(button) {
+  button.classList.remove("boom");
+  void button.offsetWidth;
+  button.classList.add("boom");
+
+  const text = document.createElement("span");
+  text.className = "boom-text";
+  text.textContent = "뻥!";
+  button.appendChild(text);
+
+  setTimeout(() => {
+    text.remove();
+  }, 600);
+}
+
+function setStatus(index, status) {
+  students[index].status = status;
+  render();
+}
+
+function resetAttendance() {
+  students.forEach(student => {
+    student.status = "absent";
+  });
+
+  render();
+}
+
+function render() {
+  const list = document.getElementById("studentList");
+
+  list.innerHTML = students.map((student, index) => `
+    <li class="student-item ${student.status}">
+      <span class="student-name">⚓ ${student.name}</span>
+
+      <div class="status-buttons">
+        <button
+          class="present-btn ${student.status === "present" ? "active-status" : ""}"
+          onclick="setStatus(${index}, 'present')"
+        >
+          🐬 출석
+        </button>
+
+        <button
+          class="late-btn ${student.status === "late" ? "active-status" : ""}"
+          onclick="setStatus(${index}, 'late')"
+        >
+          🦀 지각
+        </button>
+
+        <button
+          class="absent-btn ${student.status === "absent" ? "active-status" : ""}"
+          onclick="setStatus(${index}, 'absent')"
+        >
+          🐙 결석
+        </button>
+      </div>
+    </li>
+  `).join("");
+
+  document.getElementById("totalCount").textContent = students.length;
+  document.getElementById("presentCount").textContent =
+    students.filter(student => student.status === "present").length;
+  document.getElementById("lateCount").textContent =
+    students.filter(student => student.status === "late").length;
+  document.getElementById("absentCount").textContent =
+    students.filter(student => student.status === "absent").length;
+}
+
+render();
+</script>
+
+</body>
+</html>
